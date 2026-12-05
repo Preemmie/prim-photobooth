@@ -264,7 +264,8 @@ select.btn option{color:#111;background:#fff}
   function wrapDownload(){
     var url=shots[cur];if(!url)return;
     var img=new Image();
-    img.onload=function(){
+    img.onload=async function(){
+      await loadFont(cap.value+'PRIM photobooth 0123456789.');
       var W=720,H=900,c=document.createElement('canvas');c.width=W;c.height=H;
       var x=c.getContext('2d');
       x.fillStyle='#f3f0ea';x.fillRect(0,0,W,H);
@@ -272,8 +273,9 @@ select.btn option{color:#111;background:#fff}
       x.fillStyle='#8a847c';x.font='16px '+FF();
       x.textAlign='left';x.fillText('PRIM photobooth',34,728);
       x.textAlign='right';x.fillText(stampEl.textContent,686,728);
-      x.fillStyle='#1c1a19';x.textAlign='center';x.font='bold 40px '+FF();
+      x.fillStyle='#1c1a19';x.textAlign='center';x.font='40px '+FF();
       x.fillText(cap.value||'',W/2,820,640);
+      x.strokeStyle='#1c1a19';x.lineWidth=1;x.strokeText(cap.value||'',W/2,820,640);
       c.toBlob(function(b){
         var a=document.createElement('a');a.href=URL.createObjectURL(b);
         a.download='prim-photobooth-'+(cur+1)+'.png';
@@ -294,13 +296,16 @@ select.btn option{color:#111;background:#fff}
     slide=setInterval(function(){i=(i+1)%shots.length;view(i)},1000);
   }
   document.getElementById('replay').onclick=function(){if(slide)stopSlide();else startSlide()};
+  async function loadFont(txt){try{await document.fonts.load('400 40px '+FF(),txt)}catch(e){}}
   function loadImg(u){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=u})}
   async function stripDownload(){
     if(!shots.length)return;
+    await loadFont(cap.value+'PRIM photobooth 0123456789.');
     var W=900,H=1270,c=document.createElement('canvas');c.width=W;c.height=H;
     var x=c.getContext('2d');x.fillStyle='#050505';x.fillRect(0,0,W,H);
-    x.fillStyle='#fff';x.textAlign='center';x.font='bold 52px '+FF();
+    x.fillStyle='#fff';x.textAlign='center';x.font='52px '+FF();
     x.fillText(cap.value||'',W/2,92,820);
+    x.strokeStyle='#fff';x.lineWidth=1.2;x.strokeText(cap.value||'',W/2,92,820);
     for(var i=0;i<4;i++){
       var cx=40+(i%2)*420,cy=130+Math.floor(i/2)*520;
       var im=shots[i]?await loadImg(shots[i]):null;
